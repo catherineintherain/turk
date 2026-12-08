@@ -652,6 +652,7 @@
         <button class="mode-btn textbook-possession-btn" data-mode="possession-textbook"><span class="mode-icon">▤</span><span>Принадлежность. Предложения (учебник)</span><span class="mode-count" id="count-possession-textbook">40</span></button>
         <button class="mode-btn genitive-btn" data-mode="genitive"><span class="mode-icon">G</span><span>Родит. падеж</span><span class="mode-count" id="count-genitive">66</span></button>
         <button class="mode-btn" data-mode="locative"><span class="mode-icon">L</span><span>Местный падеж</span><span class="mode-count" id="count-locative">72</span></button>
+        <button class="mode-btn" data-mode="where-exists"><span class="mode-icon">?</span><span>Где? Есть/Нет</span><span class="mode-count">30</span></button>
         <button class="mode-btn" data-mode="locative-tenses"><span class="mode-icon">L+</span><span>Местн.падеж+наст.время + прош.время</span><span class="mode-count" id="count-locative-tenses">106</span></button>
         <button class="mode-btn" data-mode="past"><span class="mode-icon">D</span><span>Прошедшее время</span><span class="mode-count" id="count-past">46</span></button>
         <button class="mode-btn" data-mode="nominal"><span class="mode-icon">N</span><span>Именные формы</span><span class="mode-count" id="count-nominal">0</span></button>
@@ -702,6 +703,10 @@
               </div>
               <div class="comment"><span class="keyword">// TODO:</span> <span id="task-instruction">составь фразу по-турецки</span></div>
               <div class="prompt" id="prompt">Я учитель</div>
+              <div id="where-answer-controls" hidden>
+                <button class="action-btn ghost" id="show-russian-answer" aria-expanded="false" aria-controls="russian-answer">Ответ на русском языке</button>
+                <div class="feedback" id="russian-answer" lang="ru" hidden></div>
+              </div>
               <label class="comment" id="answer-label" for="answer">const answer: Turkish =</label>
               <div class="answer-wrap" id="answer-wrap">
                 <span class="answer-prefix">›</span>
@@ -1092,6 +1097,44 @@
       }));
 
       // Each vocabulary entry is a dictionary form, never an inflected answer fragment.
+      const whereExistsRows = [
+        ['Evde ekmek var mı?', 'Дома есть хлеб?', 'Evet, evde ekmek var.', 'Да, дома есть хлеб.', 'o'],
+        ['Buzdolabında süt var mı?', 'В холодильнике есть молоко?', 'Hayır, buzdolabında süt yok.', 'Нет, в холодильнике нет молока.', 'o'],
+        ['Çantanda kitap var mı?', 'В твоей сумке есть книга?', 'Evet, çantamda kitap var.', 'Да, в моей сумке есть книга.', 'sen'],
+        ['Senin kardeşin var mı?', 'У тебя есть брат или сестра?', 'Hayır, benim kardeşim yok.', 'Нет, у меня нет брата или сестры.', 'sen'],
+        ['Bugün dersin var mı?', 'У тебя сегодня есть урок?', 'Evet, bugün dersim var.', 'Да, сегодня у меня есть урок.', 'sen'],
+        ['Bahçede ağaç var mı?', 'В саду есть дерево?', 'Evet, bahçede ağaç var.', 'Да, в саду есть дерево.', 'o'],
+        ['Evde kimse var mı?', 'Дома кто-нибудь есть?', 'Hayır, evde kimse yok.', 'Нет, дома никого нет.', 'o'],
+        ['Senin araban var mı?', 'У тебя есть машина?', 'Evet, benim arabam var.', 'Да, у меня есть машина.', 'sen'],
+        ['Yarın işin var mı?', 'У тебя завтра есть работа?', 'Hayır, yarın işim yok.', 'Нет, завтра у меня нет работы.', 'sen'],
+        ['Biraz zamanın var mı?', 'У тебя есть немного времени?', 'Evet, biraz zamanım var.', 'Да, у меня есть немного времени.', 'sen'],
+        ['Masanın üstünde ne var?', 'Что есть на столе?', 'Masanın üstünde bir kitap var.', 'На столе есть книга.', 'o'],
+        ['Sandalyenin altında ne var?', 'Что есть под стулом?', 'Sandalyenin altında bir kedi var.', 'Под стулом есть кошка.', 'o'],
+        ['Evin önünde araba var mı?', 'Перед домом есть машина?', 'Evet, evin önünde araba var.', 'Да, перед домом есть машина.', 'o'],
+        ['Evin arkasında bahçe var mı?', 'За домом есть сад?', 'Hayır, evin arkasında bahçe yok.', 'Нет, за домом нет сада.', 'o'],
+        ['Okulun yanında ne var?', 'Что находится рядом со школой?', 'Okulun yanında bir park var.', 'Рядом со школой есть парк.', 'o'],
+        ['Kutunun içinde ne var?', 'Что находится внутри коробки?', 'Kutunun içinde bir oyuncak var.', 'Внутри коробки есть игрушка.', 'o'],
+        ['Pencerenin önünde çiçek var mı?', 'Перед окном есть цветок?', 'Evet, pencerenin önünde çiçek var.', 'Да, перед окном есть цветок.', 'o'],
+        ['Kapının arkasında ne var?', 'Что находится за дверью?', 'Kapının arkasında bir çanta var.', 'За дверью есть сумка.', 'o'],
+        ['Bankanın karşısında ne var?', 'Что находится напротив банка?', 'Bankanın karşısında bir kafe var.', 'Напротив банка есть кафе.', 'o'],
+        ['İki evin arasında ağaç var mı?', 'Между двумя домами есть дерево?', 'Evet, iki evin arasında bir ağaç var.', 'Да, между двумя домами есть дерево.', 'o'],
+        ['Telefonun nerede?', 'Где твой телефон?', 'Telefonum masanın üstünde.', 'Мой телефон на столе.', 'sen'],
+        ['Kedi nerede?', 'Где кошка?', 'Kedi yatağın altında.', 'Кошка под кроватью.', 'o'],
+        ['Anahtarın nerede?', 'Где твой ключ?', 'Anahtarım çantamın içinde.', 'Мой ключ внутри моей сумки.', 'sen'],
+        ['Çocuklar nerede?', 'Где дети?', 'Çocuklar evin önünde.', 'Дети перед домом.', 'onlar'],
+        ['Araban nerede?', 'Где твоя машина?', 'Arabam evin arkasında.', 'Моя машина за домом.', 'sen'],
+        ['Kitapların nerede?', 'Где твои книги?', 'Kitaplarım dolabın içinde.', 'Мои книги внутри шкафа.', 'sen'],
+        ['Kahve nerede?', 'Где кофе?', 'Kahve sütün yanında.', 'Кофе рядом с молоком.', 'o'],
+        ['Eczane nerede?', 'Где аптека?', 'Eczane okulun karşısında.', 'Аптека напротив школы.', 'o'],
+        ['Köpek nerede?', 'Где собака?', 'Köpek iki ağacın arasında.', 'Собака между двумя деревьями.', 'o'],
+        ['Ayakkabıların nerede?', 'Где твоя обувь?', 'Ayakkabılarım kapının yanında.', 'Моя обувь рядом с дверью.', 'sen']
+      ];
+      const whereExistsTasks = whereExistsRows.map(([question, questionRu, answer, answerRu, person], index) => ({
+        id: `WHERE-${String(index + 1).padStart(3, '0')}`,
+        whereExists: true, ru: question, questionRu, answer, answerRu,
+        answers: [answer], person, tags: ['where-exists']
+      }));
+
       const locativeRows = [
         ['Benim görüş alanımdasın.', 'Ты в моём поле зрения.', 'sen', 'görüş — зрение, взгляд; alan — поле, область'],
         ['Hikâyemizin son bölümündeyiz.', 'Мы в последней главе нашей истории.', 'biz', 'hikâye — история; son — последний; bölüm — глава, часть'],
@@ -1491,6 +1534,8 @@
       const $ = selector => document.querySelector(selector);
       const els = {
         prompt: $('#prompt'), answer: $('#answer'), feedback: $('#feedback'),
+        whereControls: $('#where-answer-controls'), russianAnswer: $('#russian-answer'),
+        showRussianAnswer: $('#show-russian-answer'),
         instruction: $('#task-instruction'), translationOptions: $('#translation-options'),
         translationDirection: $('#translation-direction'),
         practiceOptions: $('#practice-options'), practiceFormat: $('#practice-format'),
@@ -1598,6 +1643,18 @@
         render();
       }
       function rebuildPool(reset = true) {
+        if (state.mode === 'where-exists') {
+          state.pool = whereExistsTasks.filter(task => state.person === 'all' || task.person === state.person);
+          if (!state.pool.length) {
+            state.person = 'all';
+            document.querySelectorAll('.person-btn').forEach(button => button.classList.toggle('active', button.dataset.person === 'all'));
+            els.person.textContent = 'ALL PERSONS';
+            state.pool = whereExistsTasks.slice();
+          }
+          if (reset) state.index = 0;
+          render();
+          return;
+        }
         if (state.mode === 'locative-tenses') {
           loadTranslationTasks(locativeTenseTasks);
           return;
@@ -1650,6 +1707,10 @@
         if (!task) return;
         const oral = isOral(task);
         const translation = task.oralTranslation || task.past;
+        els.whereControls.hidden = !task.whereExists;
+        els.russianAnswer.hidden = true;
+        els.russianAnswer.textContent = '';
+        els.showRussianAnswer.setAttribute('aria-expanded', 'false');
         els.answer = task.past ? els.sentenceAnswer : els.shortAnswer;
         els.shortAnswer.hidden = Boolean(task.past);
         els.sentenceAnswer.hidden = !task.past;
@@ -1659,11 +1720,13 @@
         els.answer.lang = translation && task.direction === 'tr-ru' ? 'ru' : 'tr';
         els.prompt.textContent = task.ru;
         els.prompt.lang = translation && task.direction === 'tr-ru' ? 'tr' : 'ru';
+        if (task.whereExists) els.prompt.lang = 'tr';
         els.prompt.classList.toggle('compact', Boolean(task.genitive || translation));
         els.translationOptions.hidden = !translation;
         els.instruction.textContent = translation
           ? `переведи ${oral ? 'устно' : 'письменно'} на ${task.direction === 'tr-ru' ? 'русский' : 'турецкий'}`
           : 'составь фразу по-турецки';
+        if (task.whereExists) els.instruction.textContent = 'ответь на вопрос по-турецки';
         els.answerLabel.hidden = oral;
         els.answerWrap.hidden = oral;
         els.standardActions.hidden = Boolean(task.genitive);
@@ -1679,6 +1742,7 @@
                 ? 'Ben kurtarıyorum'
                 : 'Ben öğretmenim';
         if (task.past) els.answer.placeholder = task.direction === 'tr-ru' ? 'Напиши перевод на русском' : 'Напиши перевод на турецком';
+        if (task.whereExists) els.answer.placeholder = 'Напиши ответ на турецком';
         els.answer.className = '';
         els.status.textContent = '⌨';
         els.feedback.className = 'feedback';
@@ -1701,7 +1765,8 @@
                 : task.game
                   ? 'Составь короткую фразу: только местоимение и глагол в форме <strong>-yor</strong>. Турецкие буквы можно заменять английскими.'
                   : 'Можно писать без турецких букв: <strong>ogretmenim</strong> вместо <strong>öğretmenim</strong>.';
-        els.id.textContent = task.oral || task.past
+        if (task.whereExists) els.feedback.textContent = '«Подсказка» — перевод вопроса. «Ответ на русском языке» — фраза для перевода. Можно писать английскими буквами.';
+        els.id.textContent = task.oral || task.past || task.whereExists
           ? task.id
           : task.possessionPlural
             ? `POSS-PL-${String(state.pluralPossessionRound).padStart(3,'0')}`
@@ -1778,7 +1843,7 @@
           els.feedback.innerHTML = `Правильный ответ: <strong>${task.answer}</strong>`;
           return;
         }
-        const normalizeAnswer = task.past ? normalizeSentence : normalize;
+        const normalizeAnswer = task.past || task.whereExists ? normalizeSentence : normalize;
         const entered = normalizeAnswer(els.answer.value);
         if (!entered) {
           els.feedback.className = 'feedback hint';
@@ -1837,6 +1902,11 @@
 
       function showHint() {
         const task = current();
+        if (task.whereExists) {
+          els.feedback.className = 'feedback hint';
+          els.feedback.textContent = task.questionRu;
+          return;
+        }
         if (task.oralTranslation || task.past) {
           els.feedback.className = 'feedback hint';
           els.feedback.textContent = task.vocabulary;
@@ -1905,6 +1975,7 @@
         document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
         const names = { all: 'all', game: 'best-game', ability: 'can-cannot', possession: 'possession', 'possession-plural': 'possession-plural', 'possession-textbook': 'possession-textbook', genitive: 'genitive', locative: 'locative', 'locative-tenses': 'locative-tenses', past: 'past-tense', nominal: 'nominal', question: 'questions', negative: 'negative', yor: 'present-yor' };
         els.crumb.textContent = names[mode];
+        if (mode === 'where-exists') els.crumb.textContent = 'where-exists';
         els.category.textContent = mode === 'game'
           ? 'BEST GAME'
           : mode === 'ability'
@@ -1941,6 +2012,13 @@
 
       document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
       els.check.addEventListener('click', check);
+      els.showRussianAnswer.addEventListener('click', () => {
+        const task = current();
+        if (!task.whereExists) return;
+        els.russianAnswer.textContent = task.answerRu;
+        els.russianAnswer.hidden = false;
+        els.showRussianAnswer.setAttribute('aria-expanded', 'true');
+      });
       els.next.addEventListener('click', next);
       els.hint.addEventListener('click', showHint);
       els.shuffle.addEventListener('click', shuffle);
