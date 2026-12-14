@@ -147,129 +147,47 @@
       text-transform: uppercase;
     }
     .mode-btn {
-      width: 100%;
+      --accent: 137,183,255;
+      width: calc(100% - 20px);
+      margin: 0 10px 8px;
       display: grid;
-      grid-template-columns: 20px 1fr auto;
+      grid-template-columns: 20px minmax(0, 1fr) auto;
       align-items: center;
       gap: 8px;
       padding: 9px 14px;
-      border: 0;
-      border-left: 2px solid transparent;
-      color: #aab4c0;
-      background: transparent;
+      border: 1px solid rgba(var(--accent), .32);
+      border-left: 2px solid rgb(var(--accent));
+      border-radius: 7px;
+      color: rgb(var(--accent));
+      background: rgba(var(--accent), .07);
+      line-height: 1.3;
+      overflow-wrap: anywhere;
       text-align: left;
       cursor: pointer;
     }
-    .mode-btn:hover { background: rgba(255,255,255,.035); color: var(--text); }
+    .mode-btn[data-mode="question"] { --accent: 255,180,84; }
+    .mode-btn[data-mode="where-exists"] { --accent: 103,212,232; }
+    .mode-btn[data-mode="nominal"] { --accent: 192,153,255; }
+    .mode-btn[data-mode="locative"] { --accent: 123,216,143; }
+    .mode-btn[data-mode="locative-tenses"] { --accent: 255,140,183; }
+    .mode-btn[data-mode="yor"] { --accent: 103,212,232; }
+    .mode-btn[data-mode="ability"] { --accent: 192,153,255; }
+    .mode-btn[data-mode="negative"] { --accent: 255,142,128; }
+    .mode-btn[data-mode="possession"] { --accent: 123,216,143; }
+    .mode-btn[data-mode="possession-plural"] { --accent: 103,212,232; }
+    .mode-btn[data-mode="possession-textbook"] { --accent: 255,140,183; }
+    .mode-btn[data-mode="past"] { --accent: 137,183,255; }
+    .mode-btn[data-mode="genitive"] { --accent: 255,180,84; }
+    .mode-btn[data-mode="game"] { --accent: 233,207,103; }
+    .mode-btn[data-mode="positions"] { --accent: 192,153,255; }
+    .mode-btn:hover, .mode-btn:focus-visible { border-color: rgb(var(--accent)); }
     .mode-btn.active {
-      border-left-color: var(--cyan);
+      border-color: rgb(var(--accent));
       color: var(--text);
-      background: rgba(103,212,232,.07);
+      background: rgba(var(--accent), .16);
     }
-    .mode-btn.game-btn {
-      margin: 5px 10px 8px;
-      width: calc(100% - 20px);
-      border: 1px solid rgba(255,180,84,.3);
-      border-left: 2px solid var(--orange);
-      border-radius: 7px;
-      color: #ffd49a;
-      background: rgba(255,180,84,.07);
-    }
-    .mode-btn.game-btn:hover,
-    .mode-btn.game-btn.active {
-      border-color: var(--orange);
-      color: #fff0d7;
-      background: rgba(255,180,84,.15);
-    }
-    .mode-btn.game-btn .mode-icon,
-    .mode-btn.game-btn .mode-count { color: var(--orange); }
-    .mode-btn.ability-btn {
-      margin: 0 10px 8px;
-      width: calc(100% - 20px);
-      border: 1px solid rgba(192,153,255,.32);
-      border-left: 2px solid var(--purple);
-      border-radius: 7px;
-      color: #ddc7ff;
-      background: rgba(192,153,255,.07);
-    }
-    .mode-btn.ability-btn:hover,
-    .mode-btn.ability-btn.active {
-      border-color: var(--purple);
-      color: #f1e7ff;
-      background: rgba(192,153,255,.15);
-    }
-    .mode-btn.ability-btn .mode-icon,
-    .mode-btn.ability-btn .mode-count { color: var(--purple); }
-    .mode-btn.possession-btn {
-      margin: 0 10px 8px;
-      width: calc(100% - 20px);
-      border: 1px solid rgba(123,216,143,.32);
-      border-left: 2px solid var(--green);
-      border-radius: 7px;
-      color: #b9eec5;
-      background: rgba(123,216,143,.07);
-    }
-    .mode-btn.possession-btn:hover,
-    .mode-btn.possession-btn.active {
-      border-color: var(--green);
-      color: #e1fae7;
-      background: rgba(123,216,143,.14);
-    }
-    .mode-btn.possession-btn .mode-icon,
-    .mode-btn.possession-btn .mode-count { color: var(--green); }
-    .mode-btn.possession-plural-btn {
-      margin: 0 10px 8px;
-      width: calc(100% - 20px);
-      border: 1px solid rgba(103,212,232,.32);
-      border-left: 2px solid var(--cyan);
-      border-radius: 7px;
-      color: #bdeef5;
-      background: rgba(103,212,232,.07);
-    }
-    .mode-btn.possession-plural-btn:hover,
-    .mode-btn.possession-plural-btn.active {
-      border-color: var(--cyan);
-      color: #e0faff;
-      background: rgba(103,212,232,.14);
-    }
-    .mode-btn.possession-plural-btn .mode-icon,
-    .mode-btn.possession-plural-btn .mode-count { color: var(--cyan); }
-    .mode-btn.textbook-possession-btn {
-      margin: 0 10px 8px;
-      width: calc(100% - 20px);
-      border: 1px solid rgba(255,107,157,.32);
-      border-left: 2px solid var(--pink);
-      border-radius: 7px;
-      color: #ffc0d5;
-      background: rgba(255,107,157,.07);
-    }
-    .mode-btn.textbook-possession-btn:hover,
-    .mode-btn.textbook-possession-btn.active {
-      border-color: var(--pink);
-      color: #ffe4ed;
-      background: rgba(255,107,157,.14);
-    }
-    .mode-btn.textbook-possession-btn .mode-icon,
-    .mode-btn.textbook-possession-btn .mode-count { color: var(--pink); }
-    .mode-btn.genitive-btn {
-      margin: 0 10px 8px;
-      width: calc(100% - 20px);
-      border: 1px solid rgba(255,180,84,.34);
-      border-left: 2px solid var(--orange);
-      border-radius: 7px;
-      color: #ffd49a;
-      background: rgba(255,180,84,.07);
-    }
-    .mode-btn.genitive-btn:hover,
-    .mode-btn.genitive-btn.active {
-      border-color: var(--orange);
-      color: #fff0d7;
-      background: rgba(255,180,84,.15);
-    }
-    .mode-btn.genitive-btn .mode-icon,
-    .mode-btn.genitive-btn .mode-count { color: var(--orange); }
-    .mode-icon { color: var(--blue); font-family: var(--mono); }
-    .mode-count { color: #667383; font-family: var(--mono); font-size: 10px; }
+    .mode-icon, .mode-count { color: rgb(var(--accent)); font-family: var(--mono); }
+    .mode-count { font-size: 10px; }
     .side-rule { height: 1px; margin: 10px 14px; background: var(--border); }
     .pronouns {
       display: grid;
@@ -566,26 +484,16 @@
       }
       .mobile-nav-toggle:checked + .mobile-nav-button + .sidebar-inner { display: grid; }
       .side-heading, .side-rule, .side-note { display: none; }
-      .mode-btn,
-      .mode-btn.game-btn,
-      .mode-btn.ability-btn,
-      .mode-btn.possession-btn,
-      .mode-btn.possession-plural-btn,
-      .mode-btn.textbook-possession-btn,
-      .mode-btn.genitive-btn {
+      .mode-btn {
         width: 100%;
         min-width: 0;
         margin: 0;
-        display: grid;
         grid-template-columns: 18px minmax(0, 1fr);
         padding: 8px 7px;
-        min-height: 42px;
-        border: 1px solid var(--border);
-        border-radius: 6px;
+        min-height: 44px;
         white-space: normal;
         line-height: 1.25;
       }
-      .mode-btn.active { border-color: rgba(103,212,232,.48); }
       .mode-count { display: none; }
       .pronouns {
         display: grid;
@@ -659,22 +567,21 @@
       </label>
       <div class="sidebar-inner">
         <div class="side-heading">EXPLORER / УРОКИ</div>
-        <button class="mode-btn active" data-mode="all"><span class="mode-icon">◇</span><span>Все задания</span><span class="mode-count" id="count-all">0</span></button>
-        <button class="mode-btn game-btn" data-mode="game"><span class="mode-icon">★</span><span>Самая лучшая игра</span><span class="mode-count" id="count-game">∞</span></button>
-        <button class="mode-btn ability-btn" data-mode="ability"><span class="mode-icon">±</span><span>(Не) мочь / (Не) уметь</span><span class="mode-count" id="count-ability">∞</span></button>
-        <button class="mode-btn possession-btn" data-mode="possession"><span class="mode-icon">⌂</span><span>Принадлежность</span><span class="mode-count" id="count-possession">∞</span></button>
-        <button class="mode-btn possession-plural-btn" data-mode="possession-plural"><span class="mode-icon">⌂+</span><span>Принадлежность и мн. число</span><span class="mode-count" id="count-possession-plural">∞</span></button>
-        <button class="mode-btn textbook-possession-btn" data-mode="possession-textbook"><span class="mode-icon">▤</span><span>Принадлежность. Предложения (учебник)</span><span class="mode-count" id="count-possession-textbook">40</span></button>
-        <button class="mode-btn genitive-btn" data-mode="genitive"><span class="mode-icon">G</span><span>Родит. падеж</span><span class="mode-count" id="count-genitive">66</span></button>
-        <button class="mode-btn" data-mode="locative"><span class="mode-icon">L</span><span>Местный падеж</span><span class="mode-count" id="count-locative">72</span></button>
+        <button class="mode-btn active" data-mode="question"><span class="mode-icon">?</span><span>Вопросы</span><span class="mode-count" id="count-question">0</span></button>
         <button class="mode-btn" data-mode="where-exists"><span class="mode-icon">?</span><span>Где? Есть/Нет</span><span class="mode-count">30</span></button>
-        <button class="mode-btn" data-mode="positions"><span class="mode-icon">↔</span><span>«Я слева от тебя»</span><span class="mode-count" id="count-positions"></span></button>
-        <button class="mode-btn" data-mode="locative-tenses"><span class="mode-icon">L+</span><span>Местн.падеж+наст.время + прош.время</span><span class="mode-count" id="count-locative-tenses">106</span></button>
-        <button class="mode-btn" data-mode="past"><span class="mode-icon">D</span><span>Прошедшее время</span><span class="mode-count" id="count-past">46</span></button>
         <button class="mode-btn" data-mode="nominal"><span class="mode-icon">N</span><span>Именные формы</span><span class="mode-count" id="count-nominal">0</span></button>
-        <button class="mode-btn" data-mode="question"><span class="mode-icon">?</span><span>Вопросы</span><span class="mode-count" id="count-question">0</span></button>
-        <button class="mode-btn" data-mode="negative"><span class="mode-icon">!</span><span>Отрицания</span><span class="mode-count" id="count-negative">0</span></button>
+        <button class="mode-btn" data-mode="locative"><span class="mode-icon">L</span><span>Местный падеж</span><span class="mode-count" id="count-locative">72</span></button>
+        <button class="mode-btn" data-mode="locative-tenses"><span class="mode-icon">L+</span><span>Местн.падеж+наст.время + прош.время</span><span class="mode-count" id="count-locative-tenses">106</span></button>
         <button class="mode-btn" data-mode="yor"><span class="mode-icon">Y</span><span>Настоящее -yor</span><span class="mode-count" id="count-yor">0</span></button>
+        <button class="mode-btn" data-mode="ability"><span class="mode-icon">±</span><span>(Не) мочь / (Не) уметь</span><span class="mode-count" id="count-ability">∞</span></button>
+        <button class="mode-btn" data-mode="negative"><span class="mode-icon">!</span><span>Отрицания</span><span class="mode-count" id="count-negative">0</span></button>
+        <button class="mode-btn" data-mode="possession"><span class="mode-icon">⌂</span><span>Принадлежность</span><span class="mode-count" id="count-possession">∞</span></button>
+        <button class="mode-btn" data-mode="possession-plural"><span class="mode-icon">⌂+</span><span>Принадлежность и мн. число</span><span class="mode-count" id="count-possession-plural">∞</span></button>
+        <button class="mode-btn" data-mode="possession-textbook"><span class="mode-icon">▤</span><span>Принадлежность. Предложения (учебник)</span><span class="mode-count" id="count-possession-textbook">40</span></button>
+        <button class="mode-btn" data-mode="past"><span class="mode-icon">D</span><span>Прошедшее время</span><span class="mode-count" id="count-past">46</span></button>
+        <button class="mode-btn" data-mode="genitive"><span class="mode-icon">G</span><span>Родит. падеж</span><span class="mode-count" id="count-genitive">66</span></button>
+        <button class="mode-btn" data-mode="game"><span class="mode-icon">★</span><span>Самая лучшая игра</span><span class="mode-count" id="count-game">∞</span></button>
+        <button class="mode-btn" data-mode="positions"><span class="mode-icon">↔</span><span>«Я слева от тебя»</span><span class="mode-count" id="count-positions"></span></button>
         <div class="side-rule"></div>
         <div class="side-heading">МЕСТОИМЕНИЕ</div>
         <div class="pronouns" id="pronouns"></div>
@@ -689,7 +596,7 @@
     <section class="workspace">
       <div class="editor">
         <div class="editor-meta">
-          <div class="crumbs"><span class="folder">turkish</span> / <span id="crumb-mode">all</span> / <span class="file">exercise.ts</span></div>
+          <div class="crumbs"><span class="folder">turkish</span> / <span id="crumb-mode">questions</span> / <span class="file">exercise.ts</span></div>
           <div class="level">● beginner</div>
         </div>
 
@@ -760,7 +667,7 @@
 
     <footer class="statusbar">
       <div class="status-group"><span class="status-ok">✓ grammar ready</span><span>UTF-8</span></div>
-      <div class="status-group"><span id="status-category">ALL</span><span id="status-person">ALL PERSONS</span><span>TR</span></div>
+      <div class="status-group"><span id="status-category">QUESTION</span><span id="status-person">ALL PERSONS</span><span>TR</span></div>
     </footer>
   </main>
 
@@ -1636,7 +1543,7 @@
       }
 
       const state = {
-        mode: 'all', person: 'all', pool: [], index: 0, translationDirection: 'mixed', practiceFormat: 'oral',
+        mode: 'question', person: 'all', pool: [], index: 0, translationDirection: 'mixed', practiceFormat: 'oral',
         checked: false, reviewingHint: false, attempts: 0, correct: 0, streak: 0,
         gameRound: 0, abilityRound: 0, possessionRound: 0, pluralPossessionRound: 0,
         genitiveShown2: false, genitiveShownOwner: false
@@ -1680,7 +1587,7 @@
         return normalize(value).replace(/[âîû]/g, c => ({'â':'a','î':'i','û':'u'})[c])
           .replace(/ё/g, 'е').replace(/[,;:!?—–.]/g, ' ').replace(/\s+/g, ' ').trim();
       }
-      function matchesMode(task) { return state.mode === 'all' || task.tags.includes(state.mode); }
+      function matchesMode(task) { return task.tags.includes(state.mode); }
       function loadGameTask() {
         state.gameRound++;
         state.pool = [createGameTask()];
@@ -2110,7 +2017,7 @@
           els.person.textContent = 'ALL PERSONS';
         }
         document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
-        const names = { all: 'all', game: 'best-game', ability: 'can-cannot', possession: 'possession', 'possession-plural': 'possession-plural', 'possession-textbook': 'possession-textbook', genitive: 'genitive', locative: 'locative', 'locative-tenses': 'locative-tenses', past: 'past-tense', nominal: 'nominal', question: 'questions', negative: 'negative', yor: 'present-yor' };
+        const names = { game: 'best-game', ability: 'can-cannot', possession: 'possession', 'possession-plural': 'possession-plural', 'possession-textbook': 'possession-textbook', genitive: 'genitive', locative: 'locative', 'locative-tenses': 'locative-tenses', past: 'past-tense', nominal: 'nominal', question: 'questions', negative: 'negative', yor: 'present-yor' };
         els.crumb.textContent = names[mode] || mode;
         if (mode === 'where-exists') els.crumb.textContent = 'where-exists';
         els.category.textContent = mode === 'game'
@@ -2184,8 +2091,8 @@
       $('#count-locative').textContent = locativeTasks.length;
       $('#count-locative-tenses').textContent = locativeTenseTasks.length;
       $('#count-past').textContent = pastTasks.length;
-      ['all','nominal','question','negative','yor'].forEach(mode => {
-        const count = mode === 'all' ? tasks.length : tasks.filter(task => task.tags.includes(mode)).length;
+      ['nominal','question','negative','yor'].forEach(mode => {
+        const count = tasks.filter(task => task.tags.includes(mode)).length;
         $(`#count-${mode}`).textContent = count;
       });
       rebuildPool();
