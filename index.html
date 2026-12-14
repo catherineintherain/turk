@@ -28,6 +28,21 @@
 
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
+    #position-choices { display: grid; gap: 8px; }
+    .position-option {
+      display: flex; align-items: center; gap: 12px; min-height: 46px;
+      padding: 10px 14px; text-align: left; font-size: 16px; line-height: 1.4;
+      background: #10151d; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; cursor: pointer; overflow-wrap: anywhere;
+    }
+    .position-option::before { content: '○'; color: var(--muted); }
+    .position-option[aria-pressed="true"] { border-color: var(--cyan); background: #142a33; }
+    .position-option[aria-pressed="true"]::before { content: '●'; color: var(--cyan); }
+    .position-option.correct { border-color: var(--green); color: var(--green); }
+    .position-option.correct::before { content: '✓'; color: inherit; }
+    .position-option.wrong { border-color: var(--red); color: var(--red); }
+    .position-option.wrong::before { content: '×'; color: inherit; }
+    .position-option:disabled { opacity: 1; cursor: default; }
     html { background: var(--bg); }
     body {
       margin: 0;
@@ -653,6 +668,7 @@
         <button class="mode-btn genitive-btn" data-mode="genitive"><span class="mode-icon">G</span><span>Родит. падеж</span><span class="mode-count" id="count-genitive">66</span></button>
         <button class="mode-btn" data-mode="locative"><span class="mode-icon">L</span><span>Местный падеж</span><span class="mode-count" id="count-locative">72</span></button>
         <button class="mode-btn" data-mode="where-exists"><span class="mode-icon">?</span><span>Где? Есть/Нет</span><span class="mode-count">30</span></button>
+        <button class="mode-btn" data-mode="positions"><span class="mode-icon">↔</span><span>«Я слева от тебя»</span><span class="mode-count" id="count-positions"></span></button>
         <button class="mode-btn" data-mode="locative-tenses"><span class="mode-icon">L+</span><span>Местн.падеж+наст.время + прош.время</span><span class="mode-count" id="count-locative-tenses">106</span></button>
         <button class="mode-btn" data-mode="past"><span class="mode-icon">D</span><span>Прошедшее время</span><span class="mode-count" id="count-past">46</span></button>
         <button class="mode-btn" data-mode="nominal"><span class="mode-icon">N</span><span>Именные формы</span><span class="mode-count" id="count-nominal">0</span></button>
@@ -703,6 +719,7 @@
               </div>
               <div class="comment"><span class="keyword">// TODO:</span> <span id="task-instruction">составь фразу по-турецки</span></div>
               <div class="prompt" id="prompt">Я учитель</div>
+              <div id="position-choices" role="group" aria-label="Варианты перевода" hidden></div>
               <div id="where-answer-controls" hidden>
                 <button class="action-btn ghost" id="show-russian-answer" aria-expanded="false" aria-controls="russian-answer">Ответ на русском языке</button>
                 <div class="feedback" id="russian-answer" lang="ru" hidden></div>
@@ -1097,6 +1114,100 @@
       }));
 
       // Each vocabulary entry is a dictionary form, never an inflected answer fragment.
+      // Each pair indexes the subject and the reference person in ben, sen, o, biz, siz, onlar order.
+      const positionPeople = ['Ben','Sen','O','Biz','Siz','Onlar'];
+      const positionSubjects = ['Я','Ты','Он','Мы','Вы','Они'];
+      const possessors = ['benim','senin','onun','bizim','sizin','onların'];
+      const genitiveRu = ['меня','тебя','него','нас','вас','них'];
+      const instrumentalRu = ['мной','тобой','ним','нами','вами','ними'];
+      const positionForms = [
+        ['слева от', 'solumda solunda solunda solumuzda solunuzda solunda', '20 01 12 35', 1],
+        ['справа от', 'sağımda sağında sağında sağımızda sağınızda sağında', '10 04 53 42', 0],
+        ['рядом с', 'yanımda yanında yanında yanımızda yanınızda yanında', '10 54 32 05', 4],
+        ['перед', 'önümde önünde önünde önümüzde önünüzde önünde', '01 23 40 15', 4],
+        ['позади', 'arkamda arkanda arkasında arkamızda arkanızda arkasında', '21 02 34 50', 3],
+        ['напротив', 'karşımda karşında karşısında karşımızda karşınızda karşısında', '10 01 45 53', 4],
+        ['над', 'üstümde üstünde üstünde üstümüzde üstünüzde üstünde', '23 01 10 35', 7],
+        ['под', 'altımda altında altında altımızda altınızda altında', '20 12 34 01', 6],
+        ['недалеко от', 'yakınımda yakınında yakınında yakınımızda yakınınızda yakınında', '35 01 23 40', 9],
+        ['далеко от', 'uzağımda uzağında uzağında uzağımızda uzağınızda uzağında', '01 10 32 54', 8],
+        ['между', 'aramda aranda arasında aramızda aranızda arasında', '04 15 23 35', 3],
+        ['вокруг', 'etrafımda etrafında etrafında etrafımızda etrafınızda etrafında', '50 31 52 43', 5],
+        ['среди', 'içimde içinde içinde içimizde içinizde içinde', '04 23 15 35', 13],
+        ['вне', 'grubumun dışında|grubunun dışında|grubunun dışında|grubumuzun dışında|grubunuzun dışında|grubunun dışında', '04 23 15 32', 9],
+        ['близко к', 'bana sana ona bize size onlara', '01 10 23 35', 9]
+      ];
+
+      function positionPhrase(kind, subject, owner) {
+        const [relation, forms] = positionForms[kind];
+        const base = forms.split(kind === 13 ? '|' : ' ')[owner];
+        let phrase = relation + ' ' + genitiveRu[owner];
+        if ([2,3,6,7,10].includes(kind)) {
+          const extra = owner === 0 ? 'о' : '';
+          phrase = relation + extra + ' ' + instrumentalRu[owner];
+        }
+        if (kind === 12 || (kind === 10 && subject === 3 && owner === 5)) phrase = 'среди ' + genitiveRu[owner];
+        if (kind === 13) phrase = 'вне ' + ['моей','твоей','его','нашей','вашей','их'][owner] + ' группы';
+        if (kind === 14) phrase = 'близко ' + ['ко мне','к тебе','к нему','к нам','к вам','к ним'][owner];
+        const endings = base.endsWith('e')
+          ? ['yim','sin','','yiz','siniz','ler']
+          : ['yım','sın','','yız','sınız','lar'];
+        const predicate = kind === 14
+          ? base + ' yakın' + ['ım','sın','','ız','sınız','lar'][subject]
+          : possessors[owner] + ' ' + base + endings[subject];
+        return { tr: positionPeople[subject] + ' ' + predicate + '.', ru: positionSubjects[subject] + ' ' + phrase + '.' };
+      }
+
+      function randomOrder(items) {
+        const result = items.slice();
+        for (let i = result.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+      }
+
+      const positionTasks = positionForms.flatMap((form, kind) =>
+        form[2].split(' ').flatMap(pair => {
+          const [subject, owner] = Array.from(pair, Number);
+          const phrase = positionPhrase(kind, subject, owner);
+          return ['tr','ru'].map(lang => ({
+            id: 'POS-' + (kind + 1) + '-' + pair + '-' + lang.toUpperCase(),
+            positionQuiz: true, kind, subject, owner, lang,
+            person: people[subject].id, ru: phrase[lang],
+            answer: lang === 'tr' ? phrase.ru : phrase.tr
+          }));
+        })
+      );
+
+      function renderPositionChoices(task) {
+        const { kind, subject, owner, lang } = task;
+        const otherKind = positionForms[kind][3];
+        const possibleOwners = [10,12,13].includes(kind) ? [3,4,5] : [0,1,2,3,4,5];
+        const others = possibleOwners.filter(index => index !== subject && index !== owner);
+        const otherOwner = randomOrder(others)[0];
+        const variants = [
+          task.answer,
+          ...[[kind, otherOwner], [otherKind, owner], [otherKind, otherOwner]].map(([relation, person]) =>
+            positionPhrase(relation, subject, person)[lang === 'tr' ? 'ru' : 'tr'])
+        ];
+        els.choices.replaceChildren();
+        for (const option of randomOrder(variants)) {
+          const button = document.createElement('button');
+          button.className = 'position-option';
+          button.lang = lang === 'tr' ? 'ru' : 'tr';
+          button.textContent = option;
+          button.setAttribute('aria-pressed', 'false');
+          button.addEventListener('click', () => {
+            if (state.checked) return;
+            state.selectedPosition = option;
+            for (const item of els.choices.children) item.setAttribute('aria-pressed', String(item === button));
+            els.feedback.textContent = 'Нажми «Проверить», чтобы увидеть ответ.';
+          });
+          els.choices.appendChild(button);
+        }
+      }
+
       const whereExistsRows = [
         ['Evde ekmek var mı?', 'Дома есть хлеб?', 'Evet, evde ekmek var.', 'Да, дома есть хлеб.', 'o'],
         ['Buzdolabında süt var mı?', 'В холодильнике есть молоко?', 'Hayır, buzdolabında süt yok.', 'Нет, в холодильнике нет молока.', 'o'],
@@ -1534,6 +1645,7 @@
       const $ = selector => document.querySelector(selector);
       const els = {
         prompt: $('#prompt'), answer: $('#answer'), feedback: $('#feedback'),
+        choices: $('#position-choices'),
         whereControls: $('#where-answer-controls'), russianAnswer: $('#russian-answer'),
         showRussianAnswer: $('#show-russian-answer'),
         instruction: $('#task-instruction'), translationOptions: $('#translation-options'),
@@ -1643,6 +1755,12 @@
         render();
       }
       function rebuildPool(reset = true) {
+        if (state.mode === 'positions') {
+          state.pool = randomOrder(positionTasks.filter(task => state.person === 'all' || task.person === state.person));
+          state.index = 0;
+          render();
+          return;
+        }
         if (state.mode === 'where-exists') {
           state.pool = whereExistsTasks.filter(task => state.person === 'all' || task.person === state.person);
           if (!state.pool.length) {
@@ -1794,7 +1912,18 @@
         state.genitiveShown2 = false;
         state.genitiveShownOwner = false;
         state.reviewingHint = false;
-        if (!oral) requestAnimationFrame(() => els.answer.focus({ preventScroll: true }));
+        state.selectedPosition = null;
+        els.choices.hidden = !task.positionQuiz;
+        els.hint.hidden = Boolean(task.positionQuiz);
+        if (task.positionQuiz) {
+          els.answerLabel.hidden = els.answerWrap.hidden = true;
+          els.prompt.lang = task.lang;
+          els.prompt.classList.add('compact');
+          els.instruction.textContent = task.lang === 'tr' ? 'выбери перевод на русский' : 'выбери перевод на турецкий';
+          els.id.textContent = task.id;
+          els.feedback.textContent = 'Выбери один вариант и нажми «Проверить».';
+          renderPositionChoices(task);
+        } else if (!oral) requestAnimationFrame(() => els.answer.focus({ preventScroll: true }));
       }
 
       function renderGenitiveAnswers() {
@@ -1844,14 +1973,21 @@
           return;
         }
         const normalizeAnswer = task.past || task.whereExists ? normalizeSentence : normalize;
-        const entered = normalizeAnswer(els.answer.value);
+        const entered = task.positionQuiz ? state.selectedPosition : normalizeAnswer(els.answer.value);
         if (!entered) {
           els.feedback.className = 'feedback hint';
-          els.feedback.textContent = 'Сначала введи ответ.';
+          els.feedback.textContent = task.positionQuiz ? 'Сначала выбери вариант.' : 'Сначала введи ответ.';
           return;
         }
         if (state.checked) { next(); return; }
-        const ok = task.answers.some(answer => normalizeAnswer(answer) === entered);
+        const ok = task.positionQuiz ? entered === task.answer : task.answers.some(answer => normalizeAnswer(answer) === entered);
+        if (task.positionQuiz) {
+          for (const item of els.choices.children) {
+            item.disabled = true;
+            if (item.textContent === task.answer) item.classList.add('correct');
+            else if (item.textContent === entered) item.classList.add('wrong');
+          }
+        }
         if (task.past && !ok) {
           state.checked = true;
           els.feedback.className = 'feedback';
@@ -1902,6 +2038,7 @@
 
       function showHint() {
         const task = current();
+        if (task.positionQuiz) return;
         if (task.whereExists) {
           els.feedback.className = 'feedback hint';
           els.feedback.textContent = task.questionRu;
@@ -1974,7 +2111,7 @@
         }
         document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
         const names = { all: 'all', game: 'best-game', ability: 'can-cannot', possession: 'possession', 'possession-plural': 'possession-plural', 'possession-textbook': 'possession-textbook', genitive: 'genitive', locative: 'locative', 'locative-tenses': 'locative-tenses', past: 'past-tense', nominal: 'nominal', question: 'questions', negative: 'negative', yor: 'present-yor' };
-        els.crumb.textContent = names[mode];
+        els.crumb.textContent = names[mode] || mode;
         if (mode === 'where-exists') els.crumb.textContent = 'where-exists';
         els.category.textContent = mode === 'game'
           ? 'BEST GAME'
@@ -2043,6 +2180,7 @@
       });
 
       buildPersonButtons();
+      $('#count-positions').textContent = positionTasks.length;
       $('#count-locative').textContent = locativeTasks.length;
       $('#count-locative-tenses').textContent = locativeTenseTasks.length;
       $('#count-past').textContent = pastTasks.length;
